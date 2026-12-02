@@ -1,0 +1,21 @@
+# Environment dan konfigurasi rahasia
+.env
+.env.*
+!.env.example
+
+# File sementara
+*.log
+*.tmp
+
+# Backup
+*.sql
+*.zip
+*.rar
+
+# Dependency
+/vendor/
+/node_modules/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,53 @@
+PANDUAN PERUBAHAN SISTEM KASIR MIE DJOEARA
+
+PERUBAHAN UTAMA
+1. Tampilan menggunakan warna biru #0D00A5, merah #FF0000, dan putih.
+2. Font utama Plus Jakarta Sans.
+3. Sidebar kiri dan area kerja kanan memiliki scroll masing-masing.
+4. Animasi gambar mangkuk mie di background tetap dipakai dari frontend/public/mascot-mie.png.
+5. Pemilik memiliki akses Dashboard, Menu & Stok, Transaksi, dan Laporan.
+6. Kasir hanya memiliki akses Pesan Menu.
+7. Keranjang menyediakan pilihan nama kasir Jay, Cipto, dan Kiyo.
+8. Catatan dapat ditulis pada setiap item, misalnya "es teh tanpa es".
+9. Pembayaran tunai menyediakan tombol nominal Rp20.000, Rp50.000, dan Rp100.000 serta input manual.
+10. QRIS menggunakan QRIS milik toko. Sistem tidak membuat QRIS.
+11. Nota dicetak khusus lebar thermal 58 mm.
+12. Laporan memiliki line chart, total penjualan, menu terlaris, PDF A4, dan ekspor CSV yang dapat dibuka di Microsoft Excel.
+
+PENTING: DATABASE LAMA
+Karena ada kolom baru untuk nama kasir layanan dan catatan per item, jalankan migrasi database satu kali:
+1. Jalankan XAMPP, lalu hidupkan Apache dan MySQL.
+2. Buka http://localhost/phpmyadmin
+3. Pilih database mie_djoeara.
+4. Buka tab Import.
+5. Pilih file database/migration_v3.sql dari proyek ini.
+6. Klik Import / Go dan tunggu sampai selesai.
+
+Jangan jalankan migration_v3.sql berulang kali. File ini hanya untuk database lama yang belum memiliki kolom cashier_name dan note.
+Jika membuat database baru dari awal, gunakan database/schema.sql yang sudah memuat kedua kolom tersebut dan tidak perlu menjalankan migration_v3.sql.
+
+CARA MENJALANKAN
+Terminal 1 - Backend:
+cd "C:\SEMESTER 5\CAPSTONE\kasir-mie-djoeara\kasir-mie-djoeara\backend"
+npm install
+npm start
+
+Terminal 2 - Frontend:
+cd "C:\SEMESTER 5\CAPSTONE\kasir-mie-djoeara\kasir-mie-djoeara\frontend"
+npm install
+npm run dev
+
+Buka alamat Vite yang muncul, biasanya http://localhost:5173.
+Pastikan terminal backend dan frontend tetap menyala.
+
+EKSPOR LAPORAN
+Tombol Export Excel mengunduh file CSV berisi kolom Waktu, Nama Kasir, Item Dibeli, Pembayaran, dan Total. File CSV dapat dibuka menggunakan Microsoft Excel.
+Tombol Simpan PDF A4 membuka dialog cetak browser. Pilih Save as PDF dan ukuran kertas A4.
+
+CETAK NOTA
+Tombol Cetak Nota hanya mencetak nota. Pilih printer thermal dengan lebar kertas 58 mm. Jika printer yang digunakan 80 mm, ubah ukuran kertas pada dialog printer dan beri tahu pengembang agar CSS disesuaikan ke 80 mm.
+
+CATATAN
+- File backend/.env tidak disertakan dalam paket pembaruan agar konfigurasi lokal dan rahasia database milik pengguna tidak tertimpa. Pertahankan file .env yang sudah ada.
+- Folder node_modules tidak disertakan. Jalankan npm install di folder backend dan frontend jika dependencies belum tersedia.
+- Nama kasir Jay, Cipto, dan Kiyo adalah nama petugas yang dicatat pada transaksi. Login tetap menggunakan akun Pemilik atau Kasir yang telah disiapkan di database.
