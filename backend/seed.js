@@ -1,7 +1,7 @@
 require('dotenv').config();
 const mysql=require('mysql2/promise'),bcrypt=require('bcryptjs');
 (async()=>{
- const db=await mysql.createConnection({host:process.env.DB_HOST||'localhost',user:process.env.DB_USER||'root',password:process.env.DB_PASS||'',database:process.env.DB_NAME||'mie_djoeara'});
+ const db=await mysql.createConnection({host:process.env.DB_HOST||'localhost',port:Number(process.env.DB_PORT)||3306,user:process.env.DB_USER||'root',password:process.env.DB_PASS||'',database:process.env.DB_NAME||'mie_djoeara_baru',ssl:process.env.DB_SSL==='true'?{minVersion:'TLSv1.2',rejectUnauthorized:process.env.DB_SSL_REJECT_UNAUTHORIZED!=='false'}:undefined});
  const accounts=[
   {username:process.env.OWNER_USERNAME||'owner mie djoeara',name:'Pemilik Mie Djoeara',password:process.env.OWNER_PASSWORD||'hanyaowner12',role:'admin'},
   {username:process.env.CASHIER_USERNAME||'kasir mie djoeara',name:'Kasir Mie Djoeara',password:process.env.CASHIER_PASSWORD||'kasirdjoeara34',role:'kasir'}

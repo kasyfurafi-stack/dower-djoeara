@@ -7,8 +7,8 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 if(!process.env.JWT_SECRET){console.error('JWT_SECRET belum diisi di .env');process.exit(1)}
-const pool=mysql.createPool({host:process.env.DB_HOST||'localhost',user:process.env.DB_USER||'root',password:process.env.DB_PASS||'',
- database:process.env.DB_NAME||'mie_djoeara_baru',dateStrings:true,decimalNumbers:true,timezone:'+07:00'});
+const pool=mysql.createPool({host:process.env.DB_HOST||'localhost',port:Number(process.env.DB_PORT)||3306,user:process.env.DB_USER||'root',password:process.env.DB_PASS||'',
+ database:process.env.DB_NAME||'mie_djoeara_baru',ssl:process.env.DB_SSL==='true'?{minVersion:'TLSv1.2',rejectUnauthorized:process.env.DB_SSL_REJECT_UNAUTHORIZED!=='false'}:undefined,waitForConnections:true,connectionLimit:Number(process.env.DB_CONN_LIMIT)||5,dateStrings:true,decimalNumbers:true,timezone:'+07:00'});
 
 const app = express();
 
@@ -16,11 +16,12 @@ app.use(cors());
 app.use(express.json());
 
 // Folder penyimpanan foto produk
-const uploadDir = path.join(__dirname, 'uploads');
-fs.mkdirSync(uploadDir, { recursive: true });
+const uploadDir = process.env.VERCEL ? '/tmp/uploads' : path.join(__dirname, 'uploads');
+try { fs.mkdirSync(uploadDir, { recursive: true }); } catch {}
 
 // Agar foto dapat diakses oleh frontend
 app.use('/uploads', express.static(uploadDir));
+app.get('/api/health', (_, res) => res.json({ ok: true }));
 const wrap=f=>(req,res)=>f(req,res).catch(e=>{console.error(e);
  res.status(e.code==='ECONNREFUSED'||e.code==='PROTOCOL_CONNECTION_LOST'?503:500).json({error:e.code==='ECONNREFUSED'?'Database tidak dapat dihubungi':'Terjadi kesalahan server'})});
 const auth=(...roles)=>(req,res,next)=>{try{const u=jwt.verify((req.headers.authorization||'').replace('Bearer ',''),process.env.JWT_SECRET);
@@ -98,4 +99,7 @@ app.get('/api/dashboard',auth('admin'),wrap(async(_,res)=>{
  const daily=await q("SELECT DATE(created_at) date,SUM(total) total FROM transactions WHERE status='lunas' AND created_at>=CURDATE()-INTERVAL 6 DAY GROUP BY DATE(created_at) ORDER BY 1");
  const recent=await q("SELECT invoice_no,created_at,total,payment_method,status FROM transactions WHERE status='lunas' ORDER BY id DESC LIMIT 5");
  res.json({today,month,daily,recent})}));
-app.listen(process.env.PORT||4000,()=>console.log('API siap di port',process.env.PORT||4000));
+if (require.main === module) {
+  app.listen(process.env.PORT || 4000, () => console.log('API siap di port', process.env.PORT || 4000));
+}
+module.exports = app;
