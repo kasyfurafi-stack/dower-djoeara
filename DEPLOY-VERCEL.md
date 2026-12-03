@@ -24,6 +24,12 @@ Browser ──► https://<project>.vercel.app  (React static + /api/* serverles
 > `backend/server.js` tidak perlu diubah: sudah ada `module.exports = app` dan
 > `app.listen` hanya jalan saat dijalankan langsung (`require.main === module`).
 
+> **Catatan:** `backend/package.json` sengaja di-rename menjadi `backend/package.json.bak`.
+> Tujuannya agar Vercel tidak mendeteksi `backend` sebagai "service" kedua (yang membuat
+> CLI memaksa mode *Services* dan bentrok dengan `vercel.json`). Dependency backend sudah
+> dipindah ke `package.json` di root, jadi deploy tetap jalan. Kalau mau menjalankan
+> backend secara lokal: rename balik file `.bak` lalu `npm install` di folder `backend`.
+
 ---
 
 ## BAGIAN 1 — Siapkan database gratis (TiDB Cloud Serverless)
